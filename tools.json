@@ -17,6 +17,12 @@
       "slug": "textarea",
       "description": "A minimalist text editor that lives entirely in your browser and stores everything in the URL hash. Originally by @antonmedv. Write-up via https://simonwillison.net/2025/Dec/27/textarea-my/. This one works best if you visit it directly at https://dviramontes.github.io/tools/textarea/.",
       "url": "https://dviramontes.github.io/tools/textarea/"
+    },
+    {
+      "name": "Morse Card",
+      "slug": "morse-card",
+      "description": "A React-based Morse code trainer for learning the alphabet with flash cards, spacebar input, and a signal-light playback mode.",
+      "url": "https://dviramontes.github.io/morse-card/"
     }
   ]
 }

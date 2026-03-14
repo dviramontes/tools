@@ -13,6 +13,7 @@ Simply open any of the `.html` files in your web browser.
 - [U.S. Citizenship Test (2025)](citizenship-quiz-2025.html) - Practice for the U.S. Citizenship Naturalization Test (2025 Version, 128 Questions). *Note: This is not an official resource and may contain mistakes. Please refer to [USCIS.gov](https://www.uscis.gov) for the official resource.*
 - [U.S. Citizenship Test (2008)](citizenship-quiz-2008.html) - Practice for the U.S. Citizenship Naturalization Test (2008 Version, 100 Questions). *Note: This is not an official resource and may contain mistakes. Please refer to [USCIS.gov](https://www.uscis.gov) for the official resource.*
 - [Textarea](textarea/) - A minimalist text editor that lives entirely in your browser and stores everything in the URL hash. Originally by [@antonmedv](https://github.com/antonmedv/textarea). Write-up via [Simon Willison](https://simonwillison.net/2025/Dec/27/textarea-my/). This one works best if you visit it directly at [https://dviramontes.github.io/tools/textarea/](https://dviramontes.github.io/tools/textarea/).
+- [Morse Card](https://dviramontes.github.io/morse-card/) - A React-based Morse code trainer for learning the alphabet with flash cards, spacebar input, and a signal-light playback mode.
 
 ## Contributing
 
