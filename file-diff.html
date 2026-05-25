@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Diff</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f7f5;
+      --panel: #ffffff;
+      --panel-soft: #eeeeea;
+      --text: #171717;
+      --muted: #66665f;
+      --border: #d8d8d0;
+      --button: #252525;
+      --button-text: #ffffff;
+      --added: #d8f0dc;
+      --removed: #f7d7d7;
+      --changed: #fff0bf;
+      --line: #f5f5f2;
+      --accent: #1c6b4f;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161716;
+        --panel: #20211f;
+        --panel-soft: #2a2c29;
+        --text: #eeeeea;
+        --muted: #aaa9a2;
+        --border: #3b3d38;
+        --button: #eeeeea;
+        --button-text: #171717;
+        --added: #173f27;
+        --removed: #4c2020;
+        --changed: #4a3c17;
+        --line: #252723;
+        --accent: #7bd6ac;
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    button,
+    .file-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: var(--button);
+      color: var(--button-text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      min-height: calc(100vh - 69px);
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .input-panel {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .input-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-soft);
+    }
+
+    .name {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 180px;
+      border: 0;
+      padding: 12px;
+      resize: vertical;
+      background: var(--panel);
+      color: var(--text);
+      font: 13px / 1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none;
+      tab-size: 2;
+    }
+
+    .summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--panel);
+    }
+
+    .summary strong {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .diff {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 0;
+      overflow: auto;
+      padding: 0 20px 20px;
+    }
+
+    .column {
+      min-width: 360px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .column + .column {
+      border-left: 0;
+    }
+
+    .line {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      min-height: 24px;
+      border-bottom: 1px solid var(--line);
+      font: 13px / 1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .line-number {
+      padding: 3px 8px;
+      color: var(--muted);
+      text-align: right;
+      border-right: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .line-text {
+      min-width: 0;
+      padding: 3px 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .add {
+      background: var(--added);
+    }
+
+    .remove {
+      background: var(--removed);
+    }
+
+    .change {
+      background: var(--changed);
+    }
+
+    mark {
+      border-radius: 3px;
+      padding: 0 1px;
+      background: color-mix(in srgb, var(--accent) 32%, transparent);
+      color: inherit;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .drop {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    @media (max-width: 760px) {
+      header,
+      .summary {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .inputs,
+      .diff {
+        grid-template-columns: 1fr;
+      }
+
+      .column + .column {
+        border-left: 1px solid var(--border);
+        border-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>File Diff</h1>
+    <button id="swap" class="secondary" type="button">Swap</button>
+  </header>
+  <main>
+    <section class="inputs" aria-label="Files to compare">
+      <div class="input-panel" data-side="left">
+        <div class="input-head">
+          <span class="name" id="leftName">Original</span>
+          <label class="file-button">
+            Open file
+            <input id="leftFile" type="file">
+          </label>
+        </div>
+        <textarea id="leftText" spellcheck="false" placeholder="Paste text or drop a file here"></textarea>
+      </div>
+      <div class="input-panel" data-side="right">
+        <div class="input-head">
+          <span class="name" id="rightName">Changed</span>
+          <label class="file-button">
+            Open file
+            <input id="rightFile" type="file">
+          </label>
+        </div>
+        <textarea id="rightText" spellcheck="false" placeholder="Paste text or drop a file here"></textarea>
+      </div>
+    </section>
+    <section class="summary" aria-live="polite">
+      <div id="status"><strong>Ready.</strong> Choose two text files or paste content.</div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="diff" aria-label="Diff result">
+      <div class="column" id="leftDiff"></div>
+      <div class="column" id="rightDiff"></div>
+    </section>
+  </main>
+  <script>
+    const leftText = document.getElementById('leftText')
+    const rightText = document.getElementById('rightText')
+    const leftFile = document.getElementById('leftFile')
+    const rightFile = document.getElementById('rightFile')
+    const leftName = document.getElementById('leftName')
+    const rightName = document.getElementById('rightName')
+    const leftDiff = document.getElementById('leftDiff')
+    const rightDiff = document.getElementById('rightDiff')
+    const status = document.getElementById('status')
+    const stats = document.getElementById('stats')
+    const swap = document.getElementById('swap')
+
+    leftText.addEventListener('input', render)
+    rightText.addEventListener('input', render)
+    leftFile.addEventListener('change', () => loadFile(leftFile.files[0], leftText, leftName))
+    rightFile.addEventListener('change', () => loadFile(rightFile.files[0], rightText, rightName))
+    swap.addEventListener('click', swapSides)
+
+    document.querySelectorAll('.input-panel').forEach(panel => {
+      panel.addEventListener('dragover', event => {
+        event.preventDefault()
+        panel.classList.add('drop')
+      })
+      panel.addEventListener('dragleave', () => panel.classList.remove('drop'))
+      panel.addEventListener('drop', event => {
+        event.preventDefault()
+        panel.classList.remove('drop')
+        const file = event.dataTransfer.files[0]
+        if (!file) return
+        const side = panel.dataset.side
+        loadFile(file, side === 'left' ? leftText : rightText, side === 'left' ? leftName : rightName)
+      })
+    })
+
+    render()
+
+    async function loadFile(file, target, label) {
+      if (!file) return
+      target.value = await file.text()
+      label.textContent = file.name
+      render()
+    }
+
+    function swapSides() {
+      const oldLeftText = leftText.value
+      const oldLeftName = leftName.textContent
+      leftText.value = rightText.value
+      leftName.textContent = rightName.textContent
+      rightText.value = oldLeftText
+      rightName.textContent = oldLeftName
+      render()
+    }
+
+    function render() {
+      const leftLines = splitLines(leftText.value)
+      const rightLines = splitLines(rightText.value)
+      const rows = buildRows(leftLines, rightLines)
+      const counts = rows.reduce((memo, row) => {
+        memo[row.type] = (memo[row.type] || 0) + 1
+        return memo
+      }, {})
+
+      leftDiff.replaceChildren(...rows.map(row => lineNode(row.leftNumber, row.leftText, row.type, row.leftMarks)))
+      rightDiff.replaceChildren(...rows.map(row => lineNode(row.rightNumber, row.rightText, row.type, row.rightMarks)))
+
+      const leftReady = leftText.value.length > 0
+      const rightReady = rightText.value.length > 0
+      if (!leftReady && !rightReady) {
+        status.innerHTML = '<strong>Ready.</strong> Choose two text files or paste content.'
+      } else if (counts.equal === rows.length) {
+        status.innerHTML = '<strong>No differences.</strong> The contents match.'
+      } else {
+        status.innerHTML = '<strong>Compared.</strong> Differences are shown side by side.'
+      }
+
+      stats.textContent = ''
+      addStat('added', counts.add || 0)
+      addStat('removed', counts.remove || 0)
+      addStat('changed', counts.change || 0)
+    }
+
+    function addStat(label, value) {
+      const span = document.createElement('span')
+      span.textContent = `${value} ${label}`
+      stats.append(span)
+    }
+
+    function splitLines(text) {
+      if (text === '') return []
+      return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n')
+    }
+
+    function buildRows(leftLines, rightLines) {
+      const operations = diffLines(leftLines, rightLines)
+      const rows = []
+      let leftNumber = 1
+      let rightNumber = 1
+
+      for (let i = 0; i < operations.length; i++) {
+        const op = operations[i]
+        const next = operations[i + 1]
+
+        if (op.type === 'equal') {
+          rows.push({
+            type: 'equal',
+            leftNumber: leftNumber++,
+            rightNumber: rightNumber++,
+            leftText: op.value,
+            rightText: op.value,
+            leftMarks: [],
+            rightMarks: [],
+          })
+          continue
+        }
+
+        if (op.type === 'remove' && next?.type === 'add') {
+          const marks = diffChars(op.value, next.value)
+          rows.push({
+            type: 'change',
+            leftNumber: leftNumber++,
+            rightNumber: rightNumber++,
+            leftText: op.value,
+            rightText: next.value,
+            leftMarks: marks.left,
+            rightMarks: marks.right,
+          })
+          i++
+          continue
+        }
+
+        if (op.type === 'add') {
+          rows.push({
+            type: 'add',
+            leftNumber: '',
+            rightNumber: rightNumber++,
+            leftText: '',
+            rightText: op.value,
+            leftMarks: [],
+            rightMarks: [],
+          })
+        } else {
+          rows.push({
+            type: 'remove',
+            leftNumber: leftNumber++,
+            rightNumber: '',
+            leftText: op.value,
+            rightText: '',
+            leftMarks: [],
+            rightMarks: [],
+          })
+        }
+      }
+
+      if (!rows.length) {
+        rows.push({
+          type: 'equal',
+          leftNumber: '',
+          rightNumber: '',
+          leftText: '',
+          rightText: '',
+          leftMarks: [],
+          rightMarks: [],
+        })
+      }
+
+      return rows
+    }
+
+    function diffLines(leftLines, rightLines) {
+      const table = lcsTable(leftLines, rightLines)
+      const operations = []
+      let i = leftLines.length
+      let j = rightLines.length
+
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && leftLines[i - 1] === rightLines[j - 1]) {
+          operations.push({type: 'equal', value: leftLines[i - 1]})
+          i--
+          j--
+        } else if (j > 0 && (i === 0 || table[i][j - 1] >= table[i - 1][j])) {
+          operations.push({type: 'add', value: rightLines[j - 1]})
+          j--
+        } else {
+          operations.push({type: 'remove', value: leftLines[i - 1]})
+          i--
+        }
+      }
+
+      return operations.reverse()
+    }
+
+    function diffChars(left, right) {
+      const leftChars = Array.from(left)
+      const rightChars = Array.from(right)
+      const table = lcsTable(leftChars, rightChars)
+      const leftMarks = []
+      const rightMarks = []
+      let i = leftChars.length
+      let j = rightChars.length
+
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && leftChars[i - 1] === rightChars[j - 1]) {
+          i--
+          j--
+        } else if (j > 0 && (i === 0 || table[i][j - 1] >= table[i - 1][j])) {
+          rightMarks.push(j - 1)
+          j--
+        } else {
+          leftMarks.push(i - 1)
+          i--
+        }
+      }
+
+      return {left: leftMarks, right: rightMarks}
+    }
+
+    function lcsTable(left, right) {
+      const table = Array.from({length: left.length + 1}, () => Array(right.length + 1).fill(0))
+      for (let i = 1; i <= left.length; i++) {
+        for (let j = 1; j <= right.length; j++) {
+          table[i][j] = left[i - 1] === right[j - 1]
+            ? table[i - 1][j - 1] + 1
+            : Math.max(table[i - 1][j], table[i][j - 1])
+        }
+      }
+      return table
+    }
+
+    function lineNode(number, text, type, marks) {
+      const row = document.createElement('div')
+      row.className = `line ${type}`
+
+      const lineNumber = document.createElement('div')
+      lineNumber.className = 'line-number'
+      lineNumber.textContent = number
+
+      const lineText = document.createElement('div')
+      lineText.className = 'line-text'
+
+      if (text === '') {
+        lineText.classList.add('empty')
+      }
+
+      appendMarkedText(lineText, text, new Set(marks))
+      row.append(lineNumber, lineText)
+      return row
+    }
+
+    function appendMarkedText(parent, text, marks) {
+      if (!marks.size) {
+        parent.textContent = text
+        return
+      }
+
+      let mark = null
+      Array.from(text).forEach((char, index) => {
+        if (marks.has(index)) {
+          if (!mark) {
+            mark = document.createElement('mark')
+            parent.append(mark)
+          }
+          mark.append(document.createTextNode(char))
+        } else {
+          mark = null
+          parent.append(document.createTextNode(char))
+        }
+      })
+    }
+  </script>
+</body>
+</html>
