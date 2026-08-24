@@ -29,6 +29,36 @@
       "slug": "morse-card",
       "description": "A React-based Morse code trainer for learning the alphabet with flash cards, spacebar input, and a signal-light playback mode.",
       "url": "https://dviramontes.github.io/morse-card/"
+    },
+    {
+      "name": "Dash",
+      "slug": "dash",
+      "description": "My Strava dashboard.",
+      "url": "https://dash.mmmanyfold.com/"
+    },
+    {
+      "name": "Astoria Tech News",
+      "slug": "astoria-tech-news",
+      "description": "Tech news from Astoria. Work in progress.",
+      "url": "https://astoria-tech-news.exe.xyz/"
+    },
+    {
+      "name": "Dotcom Analytics",
+      "slug": "dotcom-analytics",
+      "description": "My self-hosted Plausible Analytics instance.",
+      "url": "https://dotcom-analytics.exe.xyz/"
+    },
+    {
+      "name": "Invoice",
+      "slug": "invoice",
+      "description": "My invoicing tool.",
+      "url": "https://invoice.exe.xyz/invoices"
+    },
+    {
+      "name": "Mallorca",
+      "slug": "mallorca",
+      "description": "My native Odin port of ORCA.",
+      "url": "https://github.com/dviramontes/mallorca/"
     }
   ]
 }
