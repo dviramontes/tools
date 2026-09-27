@@ -21,6 +21,8 @@ Simply open any of the `.html` files in your web browser.
 - [Invoice](https://invoice.exe.xyz/invoices) - My invoicing tool.
 - [Mallorca](https://github.com/dviramontes/mallorca/) - My native Odin port of ORCA.
 
+- [Polly](https://polly.mmmanyfold.com/) - A simple poll app for organizing soccer matches
+
 ## Contributing
 
 1. Create a new `.html` file for your tool.

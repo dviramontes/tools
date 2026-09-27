@@ -59,6 +59,12 @@
       "slug": "mallorca",
       "description": "My native Odin port of ORCA.",
       "url": "https://github.com/dviramontes/mallorca/"
+    },
+    {
+      "name": "Polly",
+      "slug": "polly",
+      "description": "A simple poll app for organizing soccer matches.",
+      "url": "https://polly.mmmanyfold.com/"
     }
   ]
 }
