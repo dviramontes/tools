@@ -65,6 +65,12 @@
       "slug": "polly",
       "description": "A simple poll app for organizing soccer matches.",
       "url": "https://polly.mmmanyfold.com/"
+    },
+    {
+      "name": "zZz",
+      "slug": "zzz",
+      "description": "Learn Vim in your sleep.",
+      "url": "https://zzz.lab.guava.nyc/"
     }
   ]
 }
