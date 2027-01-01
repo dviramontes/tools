@@ -17,7 +17,6 @@ Simply open any of the `.html` files in your web browser.
 - [Morse Card](https://dviramontes.github.io/morse-card/) - A React-based Morse code trainer for learning the alphabet with flash cards, spacebar input, and a signal-light playback mode.
 - [Dash](https://dash.mmmanyfold.com/) - My Strava dashboard.
 - [Astoria Tech News](https://astoria-tech-news.exe.xyz/) - Tech news from Astoria. Work in progress.
-- [Dotcom Analytics](https://dotcom-analytics.exe.xyz/) - My self-hosted Plausible Analytics instance.
 - [Invoice](https://invoice.exe.xyz/invoices) - My invoicing tool.
 - [Mallorca](https://github.com/dviramontes/mallorca/) - My native Odin port of ORCA.
 

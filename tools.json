@@ -43,12 +43,6 @@
       "url": "https://astoria-tech-news.exe.xyz/"
     },
     {
-      "name": "Dotcom Analytics",
-      "slug": "dotcom-analytics",
-      "description": "My self-hosted Plausible Analytics instance.",
-      "url": "https://dotcom-analytics.exe.xyz/"
-    },
-    {
       "name": "Invoice",
       "slug": "invoice",
       "description": "My invoicing tool.",
